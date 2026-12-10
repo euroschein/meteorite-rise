@@ -2,6 +2,23 @@
 [build]
   publish = "public"
 
+# Clean URL: the game lives at /home (the root redirects there)
+[[redirects]]
+  from = "/home"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/home/"
+  to = "/home"
+  status = 301
+
+[[redirects]]
+  from = "/"
+  to = "/home"
+  status = 301
+  force = true
+
 [functions]
   directory = "netlify/functions"
 
