@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meteorite Rise</title>
+<meta name="claude:search" content="Meteorite Rise is a free arcade space game. Steer a rocket up through meteorites, UFOs, comets and laser gates, grab power-up orbs and chase combo scores. Neon glassmorphism look with glowing canvas graphics, similar to Doodle Jump meets an endless space runner.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#080a1f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b4dff"/><stop offset="1" stop-color="#ff4dd8"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#0b0e24"/><rect width="64" height="64" rx="16" fill="none" stroke="url(#lg)" stroke-width="2"/><path d="M32 8c7 7 9 17 7 30H25c-2-13 0-23 7-30z" fill="#f1edff"/><path d="M32 8c3 3 5 6 6 9H26c1-3 3-6 6-9z" fill="#ff4d6d"/><circle cx="32" cy="27" r="4.5" fill="#55e6ff" stroke="#7b4dff" stroke-width="2"/><path d="M25 32l-8 14 8-3zM39 32l8 14-8-3z" fill="#7b4dff"/><path d="M27 41h10l-5 14z" fill="#ff8a4c"/></svg>
+  <div><h1>Meteorite Rise</h1><p class="tag">Dodge the sky. Chase the stars. Climb forever.</p></div>
+</div></header>
+<main>
+  <section class="card" id="pilot">
+    <div class="name-row"><div class="name" id="pilotName">Pilot</div><button class="ghost" id="renameButton">Change name</button></div>
+    <div class="stats">
+      <div>Best score<b id="pilotBest">0</b></div><div>Flights<b id="pilotFlights">0</b></div><div>Close calls<b id="pilotCloses">0</b></div>
+    </div>
+    <div id="skins" aria-label="Rocket style"></div>
+  </section>
+  <section class="stage">
+    <canvas id="game" aria-label="Rocket game. Use left and right arrow keys to steer."></canvas>
+    <div class="tools"><button id="soundButton">Sound on</button></div>
+    <div class="overlay" id="overlay">
+      <form class="panel" id="nameForm" hidden>
+        <h2>Your pilot name</h2>
+        <input id="nameInput" maxlength="16" autocomplete="nickname" placeholder="e.g. StarDodger" aria-label="Pilot name" required>
+        <p class="error" id="nameError" role="alert"></p>
+        <button type="submit">Save name</button>
+        <button type="button" class="ghost" id="nameCancel">Cancel</button>
+      </form>
+      <div class="panel" id="resultPanel" hidden>
+        <h2 id="resultTitle">Ready for launch?</h2>
+        <div class="big" id="resultScore" hidden></div>
+        <p id="runStats"></p>
+        <p id="resultText" aria-live="polite">Steer with ← → or A and D, or drag with your mouse or finger.</p>
+        <button id="flyButton">Launch</button>
+        <button class="ghost" id="shareButton" hidden>Share score</button>
+      </div>
+    </div>
+  </section>
+  <section class="card legend">
+    <h2>Power-ups</h2>
+    <ul>
+      <li><span class="dot d-star"></span>Star: +10</li>
+      <li><span class="dot d-shield"></span>Shield</li>
+      <li><span class="dot d-slow"></span>Slow time</li>
+      <li><span class="dot d-magnet"></span>Magnet</li>
+    </ul>
+    <p class="keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to steer · <kbd>Space</kbd> to launch · <kbd>P</kbd> to pause. Graze obstacles for combo points.</p>
+  </section>
+  <section class="card boardcard globalcard">
+    <h2>Global top 10</h2>
+    <ol id="globalBoard"></ol>
+    <p class="empty" id="globalNote">Loading…</p>
+  </section>
+  <section class="card boardcard">
+    <h2>Your best flights</h2>
+    <ol id="board"></ol>
+    <p class="empty" id="boardNote"></p>
+    <button class="ghost danger" id="resetButton">Reset saved data</button>
+    <p class="fine">Scores are saved in this browser only.</p>
+  </section>
+</main>
+</div>
+<script src="/js/game.js"></script>
+</body>
+</html>
