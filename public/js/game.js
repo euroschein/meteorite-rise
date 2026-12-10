@@ -80,6 +80,7 @@ async function submitScore(points, secs, nearMisses, zoneName) {
 /* ---------- panels ---------- */
 function showPanel(which) {
   $('overlay').hidden = !which;
+  $('overlay').classList.toggle('sheet', which === 'result');   // result panel never blocks taps on the game
   $('nameForm').hidden = which !== 'name';
   $('resultPanel').hidden = which !== 'result';
 }
@@ -106,6 +107,7 @@ $('resetButton').onclick = () => {
   $('resultScore').hidden = true; $('shareButton').hidden = true; $('runStats').textContent = '';
   $('resultTitle').textContent = 'Ready for launch?';
   $('resultText').textContent = 'Saved data deleted. Fresh start!';
+  $('goals').replaceChildren(); $('tapHint').textContent = 'Tap anywhere or press Space to launch';
 };
 $('shareButton').onclick = async () => {
   const text = `I reached ${lastScore} in Meteorite Rise 🚀 Can you beat it?`, url = location.href.split('#')[0];
@@ -151,7 +153,7 @@ function reset() {
 const score = () => Math.floor(climbed / 21) + bonus;
 
 function start() {
-  if (state === 'flying' || !$('nameForm').hidden || performance.now() - crashedAt < 600) return;
+  if (state === 'flying' || !$('nameForm').hidden || performance.now() - crashedAt < 350) return;
   reset();
   state = 'flying';
   try { audio = audio || new AudioContext(); audio.resume(); } catch {}
@@ -160,10 +162,39 @@ function start() {
   document.activeElement.blur();
 }
 
+// "so close" feedback: show how far the run was from the best score and the next rocket
+function renderGoals(final, prevBest, improved, place) {
+  const rows = [], gap = store.best - final;
+  const unlocked = SKINS.filter(k => k[1] > prevBest && k[1] <= store.best).map(k => k[0]);
+  let head;
+  if (improved && final > 0) head = prevBest ? `New best! +${final - prevBest} over your old record.` : 'First flight in the books!';
+  else if (store.best > 0) {
+    head = gap <= Math.max(5, store.best*.1) ? `So close! Only ${gap} short of your best.`
+      : `${gap} short of your best${place ? `. #${place} in your top ${MAX}` : ''}.`;
+    rows.push(['Your best', `${gap} to go`, final/store.best, final/store.best >= .85]);
+  } else head = 'Dodge the meteorites to climb higher.';
+  if (unlocked.length) head = `Unlocked ${unlocked.join(' and ')} rocket! ` + head;
+  const ni = SKINS.findIndex(k => k[1] > store.best);
+  if (ni > 0) {
+    const [name, need] = SKINS[ni], from = SKINS[ni-1][1], left = need - store.best;
+    rows.push([`Next rocket: ${name}`, `${left} to go`, (store.best - from)/(need - from), left <= (need - from)*.2]);
+  }
+  $('resultText').textContent = head;
+  $('goals').replaceChildren(...rows.map(([label, note, pct, hot]) => {
+    const row = Object.assign(document.createElement('div'), {className: 'goal' + (hot ? ' hot' : '')});
+    const top = Object.assign(document.createElement('div'), {className: 'goalTop'});
+    top.append(Object.assign(document.createElement('span'), {textContent: label}), Object.assign(document.createElement('b'), {textContent: note}));
+    const track = Object.assign(document.createElement('div'), {className: 'track'}), fill = document.createElement('i');
+    fill.style.width = '0%'; track.append(fill); row.append(top, track);
+    setTimeout(() => fill.style.width = Math.round(clamp(pct, 0, 1)*100) + '%', 60);
+    return row;
+  }));
+}
+
 function crash() {
   state = 'over'; keys.clear(); burst(); shake = 14; navigator.vibrate?.([90, 40, 160]);
   beep(220, 35, .6, 'sawtooth', .12); crashedAt = performance.now();
-  const final = lastScore = score(), zoneName = ZONES[zone][1], improved = final > store.best;
+  const final = lastScore = score(), zoneName = ZONES[zone][1], improved = final > store.best, prevBest = store.best;
   store.flights++; store.closes += closes;
   if (improved) store.best = final;
   if (final > 0) {
@@ -177,9 +208,8 @@ function crash() {
   $('resultTitle').textContent = 'Hit by a meteorite';
   $('resultScore').textContent = final; $('resultScore').hidden = false;
   $('runStats').textContent = `Flight time ${Math.round(flight)} s, close calls ${closes}, reached ${zoneName}`;
-  $('resultText').textContent = improved && final > 0 ? 'New personal best!'
-    : `Your best is ${store.best}${place ? `. This flight is #${place} in your top ${MAX}.` : '.'}`;
-  $('flyButton').textContent = 'Launch again';
+  renderGoals(final, prevBest, improved, place);
+  $('flyButton').textContent = 'Launch again'; $('tapHint').textContent = 'Tap anywhere or press Space to fly again';
   $('shareButton').hidden = final <= 0;
   showPanel('result');
   submitScore(final, flight, closes, zoneName);
@@ -554,8 +584,9 @@ function draw(dt) {
   }
 }
 
+let renderScale = 1, slowFrames = 0, frameCount = 0;   // drops automatically on slow devices
 function resize() {
-  const box = canvas.getBoundingClientRect(), ratio = Math.min(devicePixelRatio || 1, 1.5);
+  const box = canvas.getBoundingClientRect(), ratio = Math.min(devicePixelRatio || 1, 1) * renderScale;
   canvas.width = box.width*ratio; canvas.height = box.height*ratio;
   ctx.setTransform(canvas.width/W, 0, 0, canvas.height/H, 0, 0);
 }
@@ -563,6 +594,11 @@ new ResizeObserver(resize).observe(canvas);
 
 function loop(now) {
   const dt = Math.max(0, Math.min((now - last)/1000, .1)); last = now;
+  // adaptive quality: if the device cannot keep ~40 fps while flying, draw fewer pixels
+  if (state === 'flying' && !paused && dt > 0 && !document.hidden) {
+    frameCount++; if (dt > .026) slowFrames++;
+    if (frameCount >= 60) { if (slowFrames > 20 && renderScale > .55) { renderScale *= .8; resize(); } frameCount = slowFrames = 0; }
+  }
   if (!document.hidden) { const step = paused ? 0 : slow > 0 ? dt*.55 : dt;
     if (state === 'flying' && !paused) {
       slow -= dt; flight += dt;
