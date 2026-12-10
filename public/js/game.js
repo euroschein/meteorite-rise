@@ -379,7 +379,6 @@ vig.addColorStop(0,'#05061a00'); vig.addColorStop(1,'#05061acc');
 function drawBackdrop(pace) {
   const o = (scroll*.9) % H;
   ctx.globalAlpha = .6; ctx.drawImage(neb,0,o); ctx.drawImage(neb,0,o-H);
-  drawBackdrop(pace);
   ctx.globalAlpha = 1;
 }
 function drawPlanet() {
@@ -396,12 +395,12 @@ function drawRock(m) {
   ctx.fillStyle = t; ctx.beginPath();
   ctx.moveTo(m.x - m.r*.95, m.y); ctx.lineTo(m.x - m.vx*.4, m.y - m.r*5); ctx.lineTo(m.x + m.r*.95, m.y); ctx.fill();
   ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.angle);
-  ctx.shadowColor = '#ff7a2f'; ctx.shadowBlur = 18;
+  
   const g = ctx.createRadialGradient(-m.r*.35, -m.r*.4, m.r*.1, 0, 0, m.r*1.1);
   g.addColorStop(0,'#d4ab98'); g.addColorStop(.55,'#7d5a55'); g.addColorStop(1,'#2e1b26');
   ctx.fillStyle = g; ctx.strokeStyle = '#ffa45a'; ctx.lineWidth = 2.5; ctx.beginPath();
   m.shape.forEach((k, i) => { const a = i/m.shape.length*Math.PI*2; ctx.lineTo(Math.cos(a)*m.r*k, Math.sin(a)*m.r*k); });
-  ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.closePath(); ctx.fill(); ctx.stroke();
   circle(-m.r*.3, -m.r*.2, m.r*.24, '#3b252b'); circle(m.r*.35, m.r*.3, m.r*.17, '#3b252b'); circle(-m.r*.05, m.r*.45, m.r*.1, '#3b252b');
   ctx.restore();
 }
@@ -518,7 +517,7 @@ function draw(dt) {
   if (state === 'idle') return;
   const now = Math.min(1 + level*GAIN, MAX), full = 1 + level*GAIN >= MAX;
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
-  ctx.font = '700 34px "Space Grotesk", sans-serif'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#7b4dff'; ctx.shadowBlur = 18; ctx.fillText(score(), W/2, 44); ctx.shadowBlur = 0;
+  ctx.font = '700 34px "Space Grotesk", sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(score(), W/2, 44);
   ctx.font = '600 14px "Space Grotesk", sans-serif'; ctx.fillStyle = '#8e94b3';
   ctx.fillText(+now.toFixed(2) + 'x', W/2, 65);
   ctx.fillStyle = '#ffffff1f'; ctx.fillRect(0, 0, W, 3);
@@ -550,14 +549,14 @@ function draw(dt) {
 }
 
 function resize() {
-  const box = canvas.getBoundingClientRect(), ratio = devicePixelRatio || 1;
+  const box = canvas.getBoundingClientRect(), ratio = Math.min(devicePixelRatio || 1, 1.5);
   canvas.width = box.width*ratio; canvas.height = box.height*ratio;
   ctx.setTransform(canvas.width/W, 0, 0, canvas.height/H, 0, 0);
 }
 new ResizeObserver(resize).observe(canvas);
 
 function loop(now) {
-  const dt = Math.max(0, Math.min((now - last)/1000, .033)); last = now;
+  const dt = Math.max(0, Math.min((now - last)/1000, .1)); last = now;
   if (!document.hidden) { const step = paused ? 0 : slow > 0 ? dt*.55 : dt;
     if (state === 'flying' && !paused) {
       slow -= dt; flight += dt;
@@ -565,7 +564,9 @@ function loop(now) {
         const n = Math.round(flight*3);
         beep([55,55,82,65][n % 4]*2, 55, .18, 'triangle', .09); beat = .45 / (1 + (speed-1)*.25);
       }
-    } time += step; if (state === 'flying' && !paused) update(step); draw(step); }
+    } time += step;
+    if (state === 'flying' && !paused) { const n = Math.ceil(step/.025); for (let i = 0; i < n && state === 'flying'; i++) update(step/n); }
+    draw(step); }
   requestAnimationFrame(loop);
 }
 
