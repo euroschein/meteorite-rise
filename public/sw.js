@@ -1,5 +1,5 @@
 // Network first, falls back to cache, so players always get new versions but the game still opens offline.
-const CACHE = 'meteorite-rise-v7';
+const CACHE = 'meteorite-rise-v8';
 const FILES = ['/', '/home', '/css/style.css', '/js/game.js', '/favicon.svg', '/manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
