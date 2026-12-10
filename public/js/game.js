@@ -63,14 +63,18 @@ async function loadGlobal() {
   try { const res = await fetch(API); if (!res.ok) throw 0; globalRows = await res.json(); renderGlobal(); }
   catch { renderGlobal('Global top 10 is offline here. It works once deployed on Netlify.'); }
 }
+let pendingScore = null;
 async function submitScore(points, secs, nearMisses, zoneName) {
   if (points <= 0) return;
-  if (store.name === 'Pilot') { renderGlobal('Choose a pilot name to enter the global top 10.'); return; }
+  if (store.name === 'Pilot') { pendingScore = [points, secs, nearMisses, zoneName]; renderGlobal('Choose a pilot name to enter the global top 10.'); return; }
+  pendingScore = null;
   try {
     const res = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({name: store.name, score: points, flight: Math.round(secs), closes: nearMisses, zone: zoneName})});
-    if (res.ok) { globalRows = await res.json(); renderGlobal(); }
-  } catch {}
+    const data = await res.json().catch(() => null);
+    if (res.ok && Array.isArray(data)) { globalRows = data; renderGlobal(); }
+    else renderGlobal(`Score not saved globally: ${data?.error || 'server error ' + res.status}`);
+  } catch { renderGlobal('Score not saved globally: could not reach the server.'); }
 }
 
 /* ---------- panels ---------- */
@@ -91,6 +95,7 @@ $('nameForm').addEventListener('submit', e => {
   if (!name) { $('nameError').textContent = 'Please enter a name.'; return; }
   store.name = name.slice(0, 16); save(); renderPilot();
   showPanel('result'); $('flyButton').focus();
+  if (pendingScore) submitScore(...pendingScore);
 });
 $('nameCancel').onclick = () => showPanel('result');
 $('renameButton').onclick = () => { if (state !== 'flying') askName(); };
@@ -178,6 +183,7 @@ function crash() {
   $('shareButton').hidden = final <= 0;
   showPanel('result');
   submitScore(final, flight, closes, zoneName);
+  if (store.name === 'Pilot' && final > 0) askName();   // first flight: ask for a name so the score can be posted
 }
 
 const MAXV = 760;                          // sideways speed in pixels per second
