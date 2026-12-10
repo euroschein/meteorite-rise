@@ -14,7 +14,7 @@ Then open http://localhost:8000.
 ## Controls
 
 - **Move:** Left/Right arrows, A and D, or drag with a mouse or finger
-- **Start / resume:** Space, Enter, or tap
+- **Start / resume:** Space, Enter, or tap anywhere on the game (restart after a crash takes about a third of a second)
 - **Pause:** P or Esc (also pauses when you leave the tab)
 
 ## How it plays
@@ -24,6 +24,8 @@ Then open http://localhost:8000.
 - Orbs: cyan star = +10, **green** = shield, **purple** = slow time, **pink** = magnet that pulls in stars.
 - Obstacles get nastier as you climb: meteorites, satellites, UFOs, comets, and from 300 points **laser gates** with a single gap.
 - Zones and meteor showers mark your progress. Rocket styles unlock at 150, 400, 800, 1200 and 2000 best score.
+
+- After each crash the result sheet shows how far you were from your best and from the next rocket unlock, and glows when you are within reach.
 
 ## Global top 10
 
