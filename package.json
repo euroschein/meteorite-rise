@@ -1,0 +1,7 @@
+{
+  "name": "meteorite-rise",
+  "private": true,
+  "version": "2.0.0",
+  "license": "MIT",
+  "dependencies": { "@netlify/blobs": "^8.1.0" }
+}
