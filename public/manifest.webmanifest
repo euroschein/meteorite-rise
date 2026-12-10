@@ -1,0 +1,12 @@
+{
+  "name": "Meteorite Rise",
+  "short_name": "Meteorite",
+  "description": "Dodge meteorites in a climbing rocket.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e24",
+  "theme_color": "#0b0e24",
+  "icons": [{"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
