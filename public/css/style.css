@@ -62,3 +62,19 @@ button:active:not(:disabled){transform:scale(.97)}
 
 .globalcard{grid-area:global}
 .d-star{color:#55e6ff}.d-shield{color:#7dffb0}.d-slow{color:#c79bff}.d-magnet{color:#ff9de2}
+
+/* ---- instant restart + so-close feedback ---- */
+.overlay.sheet{align-items:start;pointer-events:none;padding-top:12px;background:linear-gradient(#05061add,#05061a00 70%)}
+.overlay.sheet .panel{pointer-events:auto;gap:8px;padding:16px 18px;background:#12163ae0}
+.overlay.sheet .panel h2{font-size:1.15rem}
+.overlay.sheet .big{font-size:3.2rem}
+.headline{font-weight:600;color:#f3f1ff!important;font-size:.95rem}
+#runStats{font-size:.72rem}
+#goals{display:grid;gap:8px;text-align:left}#goals:empty{display:none}
+.goalTop{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:#a3a7cf;margin-bottom:3px}.goalTop b{color:#fff;font-weight:600}
+.track{height:7px;border-radius:99px;background:#ffffff1f;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7b4dff,#55e6ff);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.goal.hot .track i{background:linear-gradient(90deg,#ff8a4c,#ffd15c);box-shadow:0 0 10px #ffd15c99}.goal.hot .goalTop b{color:#ffd15c}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.row #flyButton{padding:11px 10px;font-size:1.05rem}
+.hint{font-size:.7rem;color:#8e94b3!important}
